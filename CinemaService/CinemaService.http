@@ -1,6 +1,31 @@
-@CinemaService_HostAddress = http://localhost:5199
+@CinemaService_HostAddress = https://localhost:7218
 
-GET {{CinemaService_HostAddress}}/weatherforecast/
+### Check available seats
+
+GET {{CinemaService_HostAddress}}/api/shows/1/available-seats
 Accept: application/json
 
 ###
+
+### Reserve seat 1
+
+POST {{CinemaService_HostAddress}}/api/shows/1/seats/1/reserve
+Content-Type: application/json
+
+{
+  "bookingId": "683f2d57-9a49-49f8-b34c-7eb5e69752b2"
+}
+
+###
+
+### Check seat availability
+
+GET {{CinemaService_HostAddress}}/api/shows/1/seats/1/availability
+Accept: application/json
+
+###
+
+### Release seat 1
+
+DELETE {{CinemaService_HostAddress}}/api/shows/1/seats/1/reservation?bookingId=683f2d57-9a49-49f8-b34c-7eb5e69752b2
+Accept: application/json
