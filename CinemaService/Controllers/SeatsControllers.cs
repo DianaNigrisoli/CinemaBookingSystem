@@ -1,149 +1,43 @@
-﻿using CinemaService.DTOs;
+﻿using CinemaService.Data;
+using CinemaService.DTOs;
 using CinemaService.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+/// Provides APIs to retrieve seat information and manage seat
+/// availability for each show.
 
 namespace CinemaService.Controllers
-{
+{   // Controller responsible for exposing seat-related endpoints,
+    // including seat retrieval, availability checks and reservation management.
     [ApiController]
     [Route("api")]
     public class SeatsController : ControllerBase
     {
-        private static readonly List<Seat> Seats = // Simulated in-memory data store - TODO: Replace with a database or other persistent storage in a real application
-        [
-            new Seat
-            {
-                Id = 1,
-                AuditoriumId = 1,
-                Row = "A",
-                Number = 1
-            },
-            new Seat
-            {
-                Id = 2,
-                AuditoriumId = 1,
-                Row = "A",
-                Number = 2
-            },
-            new Seat
-            {
-                Id = 3,
-                AuditoriumId = 1,
-                Row = "A",
-                Number = 3
-            },
-            new Seat
-            {
-                Id = 4,
-                AuditoriumId = 1,
-                Row = "B",
-                Number = 1
-            },
-            new Seat
-            {
-                Id = 5,
-                AuditoriumId = 1,
-                Row = "B",
-                Number = 2
-            },
-            new Seat
-            {
-                Id = 6,
-                AuditoriumId = 1,
-                Row = "B",
-                Number = 3
-            },
-            new Seat
-            {
-                Id = 7,
-                AuditoriumId = 2,
-                Row = "A",
-                Number = 1
-            },
-            new Seat
-            {
-                Id = 8,
-                AuditoriumId = 2,
-                Row = "A",
-                Number = 2
-            },
-            new Seat
-            {
-                Id = 9,
-                AuditoriumId = 2,
-                Row = "A",
-                Number = 3
-            }
-        ];
+        // Entity Framework database context injected through Dependency Injection.
+        private readonly CinemaDbContext _context;
 
-        private static readonly List<ShowSeat> ShowSeats = // Simulated in-memory data store - TODO: Replace with a database or other persistent storage in a real application
-        [
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 1,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 2,
-                IsAvailable = false
-            },
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 3,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 4,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 5,
-                IsAvailable = false
-            },
-            new ShowSeat
-            {
-                ShowId = 1,
-                SeatId = 6,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 2,
-                SeatId = 7,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 2,
-                SeatId = 8,
-                IsAvailable = true
-            },
-            new ShowSeat
-            {
-                ShowId = 2,
-                SeatId = 9,
-                IsAvailable = false
-            }
-        ];
+        public SeatsController(CinemaDbContext context)
+        {
+            // Store the DbContext instance for database access.
+            _context = context;
+        }
 
-        private static readonly object SeatLock = new(); //Questo semplice lock evita che due richieste simultanee modifichino lo stesso posto nello stesso momento
 
+
+        // Returns all seats belonging to a specific auditorium.
         [HttpGet("auditoriums/{auditoriumId:int}/seats")]
-        public ActionResult<IEnumerable<Seat>> GetSeatsByAuditorium(
+        public async Task<ActionResult<IEnumerable<Seat>>> GetSeatsByAuditorium(
             int auditoriumId)
         {
-            List<Seat> auditoriumSeats = Seats
+            // Retrieve seats ordered by row and seat number for a predictable layout.
+            // Join ShowSeats with Seats to return seat information together
+            // with the availability status for the selected show.
+            List<Seat> auditoriumSeats = await _context.Seats
                 .Where(seat => seat.AuditoriumId == auditoriumId)
                 .OrderBy(seat => seat.Row)
                 .ThenBy(seat => seat.Number)
-                .ToList();
+                .ToListAsync();
 
             if (auditoriumSeats.Count == 0)
             {
@@ -156,29 +50,38 @@ namespace CinemaService.Controllers
             return Ok(auditoriumSeats);
         }
 
+        // Returns all seats for a specific show, including their availability status.
         [HttpGet("shows/{showId:int}/seats")]
-        public ActionResult GetSeatsByShow(int showId)
+        public async Task<ActionResult> GetSeatsByShow(int showId)
         {
-            List<object> seatsForShow = ShowSeats
+            bool showExists = await _context.Shows
+                .AnyAsync(show => show.Id == showId);
+
+            if (!showExists)
+            {
+                return NotFound(new
+                {
+                    message =
+                        $"Show with ID {showId} was not found."
+                });
+            }
+
+            var seats = await _context.ShowSeats
+                .AsNoTracking()
                 .Where(showSeat => showSeat.ShowId == showId)
-                .Join(
-                    Seats,
-                    showSeat => showSeat.SeatId,
-                    seat => seat.Id,
-                    (showSeat, seat) => new
+                .Select(showSeat => new
                     {
-                        seat.Id,
-                        seat.AuditoriumId,
-                        seat.Row,
-                        seat.Number,
+                        showSeat.Seat.Id,
+                        showSeat.Seat.AuditoriumId,
+                        showSeat.Seat.Row,
+                        showSeat.Seat.Number,
                         showSeat.IsAvailable
                     })
                 .OrderBy(seat => seat.Row)
                 .ThenBy(seat => seat.Number)
-                .Cast<object>()
-                .ToList();
+                .ToListAsync();
 
-            if (seatsForShow.Count == 0)
+            if (seats.Count == 0)
             {
                 return NotFound(new
                 {
@@ -186,51 +89,66 @@ namespace CinemaService.Controllers
                 });
             }
 
-            return Ok(seatsForShow);
+            return Ok(seats);
         }
 
+        // Returns all available seats for a specific show.
         [HttpGet("shows/{showId:int}/available-seats")]
-        public ActionResult GetAvailableSeats(int showId)
+        public async Task<ActionResult> GetAvailableSeats(int showId)
         {
-            List<object> availableSeats = ShowSeats
-                .Where(showSeat =>
-                    showSeat.ShowId == showId &&
-                    showSeat.IsAvailable)
-                .Join(
-                    Seats,
-                    showSeat => showSeat.SeatId,
-                    seat => seat.Id,
-                    (showSeat, seat) => new
-                    {
-                        seat.Id,
-                        seat.AuditoriumId,
-                        seat.Row,
-                        seat.Number
-                    })
-                .OrderBy(seat => seat.Row)
-                .ThenBy(seat => seat.Number)
-                .Cast<object>()
-                .ToList();
+            bool showExists = await _context.Shows
+                .AnyAsync(show => show.Id == showId);
 
-            if (availableSeats.Count == 0)
+
+            if (!showExists)
             {
                 return NotFound(new
                 {
-                    message = $"No available seats were found for show {showId}."
+                    message =
+                        $"Show with ID {showId} was not found."
                 });
             }
+
+            var availableSeats = await _context.ShowSeats
+                .Where(showSeat =>
+                    showSeat.ShowId == showId &&
+                    showSeat.IsAvailable)
+                .Select(showSeat => new
+                    {
+                        showSeat.Seat.Id,
+                        showSeat.Seat.AuditoriumId,
+                        showSeat.Seat.Row,
+                        showSeat.Seat.Number
+                    })
+                .OrderBy(seat => seat.Row)
+                .ThenBy(seat => seat.Number)
+                .ToListAsync();
 
             return Ok(availableSeats);
         }
 
+        // Checks the availability of a specific seat for a given show.
         [HttpGet("shows/{showId:int}/seats/{seatId:int}/availability")]
-        public ActionResult CheckSeatAvailability(int showId, int seatId)
+        public async Task<ActionResult> CheckSeatAvailability(int showId, int seatId)
         {
-            ShowSeat? showSeat = ShowSeats.FirstOrDefault(
-                item => item.ShowId == showId &&
-                        item.SeatId == seatId);
+            var seatAvailability = await _context.ShowSeats
+                .AsNoTracking()
+                    .Where(showSeat =>
+                        showSeat.ShowId == showId &&
+                        showSeat.SeatId == seatId)
+                    .Select(showSeat => new
+                    {
+                        showSeat.ShowId,
+                        showSeat.SeatId,
+                        Seat =
+                            showSeat.Seat.Row +
+                            showSeat.Seat.Number,
+                        showSeat.IsAvailable
+                    })
+                    .FirstOrDefaultAsync();
 
-            if (showSeat is null)
+
+            if (seatAvailability is null)
             {
                 return NotFound(new
                 {
@@ -239,24 +157,14 @@ namespace CinemaService.Controllers
                 });
             }
 
-            Seat? seat = Seats.FirstOrDefault(
-                item => item.Id == seatId);
+            
 
-            return Ok(new
-            {
-                showId,
-                seatId,
-                seat = seat is null
-                    ? null
-                    : $"{seat.Row}{seat.Number}",
-                isAvailable = showSeat.IsAvailable
-            });
+            return Ok(seatAvailability);
         }
 
-
-        // Prenotare un posto 
+        // Reserve a specific seat for a show, associating it with a booking ID.
         [HttpPost("shows/{showId:int}/seats/{seatId:int}/reserve")]
-        public ActionResult ReserveSeat(int showId, int seatId, [FromBody] ReserveSeatRequest request)
+        public async Task<ActionResult> ReserveSeat(int showId, int seatId, [FromBody] ReserveSeatRequest request)
         {
             if (request.BookingId == Guid.Empty)
             {
@@ -266,10 +174,10 @@ namespace CinemaService.Controllers
                 });
             }
 
-            lock (SeatLock)
             {
-                ShowSeat? showSeat = ShowSeats.FirstOrDefault(
-                    item => item.ShowId == showId &&
+                ShowSeats? showSeat = await _context.ShowSeats
+                    .Include(item => item.Seat)
+                    .FirstOrDefaultAsync(item => item.ShowId == showId &&
                             item.SeatId == seatId);
 
                 if (showSeat is null)
@@ -291,8 +199,7 @@ namespace CinemaService.Controllers
                 showSeat.IsAvailable = false;
                 showSeat.BookingId = request.BookingId;
 
-                Seat? seat = Seats.FirstOrDefault(
-                    item => item.Id == seatId);
+                await _context.SaveChangesAsync();
 
                 return Ok(new
                 {
@@ -300,17 +207,15 @@ namespace CinemaService.Controllers
                     bookingId = request.BookingId,
                     showId,
                     seatId,
-                    seat = seat is null
-                        ? null
-                        : $"{seat.Row}{seat.Number}"
+                    seat =  $"{showSeat.Seat.Row}{showSeat.Seat.Number}"
                 });
             }
         }
 
 
-        //Disdire un posto prenotato
+        //Delete a specific seat reservation for a show, releasing it back to available status.
         [HttpDelete("shows/{showId:int}/seats/{seatId:int}/reservation")]
-        public ActionResult ReleaseSeat(int showId,int seatId,[FromQuery] Guid bookingId)
+        public async Task<ActionResult> ReleaseSeat(int showId,int seatId,[FromQuery] Guid bookingId)
         {
             if (bookingId == Guid.Empty)
             {
@@ -320,46 +225,47 @@ namespace CinemaService.Controllers
                 });
             }
 
-            lock (SeatLock)
+            
+            ShowSeats? showSeat = await _context.ShowSeats.Include(item => item.Seat).FirstOrDefaultAsync(
+                item => item.ShowId == showId &&
+                        item.SeatId == seatId);
+
+            if (showSeat is null)
             {
-                ShowSeat? showSeat = ShowSeats.FirstOrDefault(
-                    item => item.ShowId == showId &&
-                            item.SeatId == seatId);
-
-                if (showSeat is null)
+                return NotFound(new
                 {
-                    return NotFound(new
-                    {
-                        message = $"Seat {seatId} was not found for show {showId}."
-                    });
-                }
-
-                if (showSeat.IsAvailable)
-                {
-                    return Conflict(new
-                    {
-                        message = "The seat is not currently reserved."
-                    });
-                }
-
-                if (showSeat.BookingId != bookingId)
-                {
-                    return Conflict(new
-                    {
-                        message = "The seat belongs to a different booking."
-                    });
-                }
-
-                showSeat.IsAvailable = true;
-                showSeat.BookingId = null;
-
-                return Ok(new
-                {
-                    message = "Seat reservation cancelled successfully.",
-                    showId,
-                    seatId
+                    message = $"Seat {seatId} was not found for show {showId}."
                 });
             }
+
+            if (showSeat.IsAvailable)
+            {
+                return Conflict(new
+                {
+                    message = "The seat is not currently reserved."
+                });
+            }
+
+            if (showSeat.BookingId != bookingId)
+            {
+                return Conflict(new
+                {
+                    message = "The seat belongs to a different booking."
+                });
+            }
+
+            showSeat.IsAvailable = true;
+            showSeat.BookingId = null;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Seat reservation cancelled successfully.",
+                showId,
+                seatId
+            });
+            
         }
 
     }

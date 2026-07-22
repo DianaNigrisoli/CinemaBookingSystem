@@ -1,31 +1,24 @@
 @CinemaService_HostAddress = https://localhost:7218
 
-### Check available seats
+@bookingId = 683f2d57-9a49-49f8-b34c-7eb5e69752b3
 
-GET {{CinemaService_HostAddress}}/api/shows/1/available-seats
-Accept: application/json
+### Reserve seat
 
-###
-
-### Reserve seat 1
-
-POST {{CinemaService_HostAddress}}/api/shows/1/seats/1/reserve
+POST {{CinemaService_HostAddress}}/api/shows/1/seats/6/reserve
 Content-Type: application/json
 
 {
-  "bookingId": "683f2d57-9a49-49f8-b34c-7eb5e69752b2"
+  "bookingId": "{{bookingId}}"
 }
 
-###
+### Check availability after reservation
 
-### Check seat availability
+GET {{CinemaService_HostAddress}}/api/shows/1/seats/6/availability
 
-GET {{CinemaService_HostAddress}}/api/shows/1/seats/1/availability
-Accept: application/json
+### Release seat
 
-###
+DELETE {{CinemaService_HostAddress}}/api/shows/1/seats/6/reservation?bookingId={{bookingId}}
 
-### Release seat 1
+### Check availability after cancellation
 
-DELETE {{CinemaService_HostAddress}}/api/shows/1/seats/1/reservation?bookingId=683f2d57-9a49-49f8-b34c-7eb5e69752b2
-Accept: application/json
+GET {{CinemaService_HostAddress}}/api/shows/1/seats/6/availability

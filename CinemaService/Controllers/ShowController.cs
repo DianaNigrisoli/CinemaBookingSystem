@@ -1,5 +1,8 @@
-﻿using CinemaService.Models;
+﻿using CinemaService.Data;
+using CinemaService.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Collections;
 
 namespace CinemaService.Controllers
 {
@@ -7,34 +10,33 @@ namespace CinemaService.Controllers
     [Route("api/[controller]")]
     public class ShowsController : ControllerBase
     {
-        private static readonly List<Show> Shows = // Simulated in-memory data store - TODO: Replace with a database or other persistent storage in a real application
-        [
-            new Show
-            {
-                Id = 1,
-                MovieTitle = "When Harry Met Sally",
-                StartTime = DateTime.Today.AddHours(18),
-                AuditoriumId = 1
-            },
-            new Show
-            {
-                Id = 2,
-                MovieTitle = "The Matrix",
-                StartTime = DateTime.Today.AddHours(21),
-                AuditoriumId = 2
-            }
-        ];
+        private readonly CinemaDbContext _context;
 
-        [HttpGet]
-        public ActionResult<IEnumerable<Show>> GetShows()
+        public ShowsController(CinemaDbContext context)
         {
-            return Ok(Shows);
+            _context = context;
         }
 
-        [HttpGet("{id:int}")]
-        public ActionResult<Show> GetShowById(int id)
+        /// Returns the list of all available shows
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Show>>> GetShows()
         {
-            Show? show = Shows.FirstOrDefault(show => show.Id == id);
+            List<Show> shows = await _context.Shows
+                .AsNoTracking()
+                .OrderBy(show => show.StartTime)
+                .ToListAsync();
+
+            return Ok(shows);
+        }
+
+        /// Returns a single show by its identifier.
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<Show>>
+            GetShowById(int id)
+        {
+            Show? show = await _context.Shows
+                .AsNoTracking() // queste richieste leggono soltanto i dati e non devono modificarli
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (show is null)
             {
