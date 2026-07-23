@@ -59,7 +59,7 @@ namespace CinemaService.Migrations
                     b.ToTable("Shows");
                 });
 
-            modelBuilder.Entity("CinemaService.Models.ShowSeat", b =>
+            modelBuilder.Entity("CinemaService.Models.ShowSeats", b =>
                 {
                     b.Property<int>("ShowId")
                         .HasColumnType("INTEGER");
@@ -80,7 +80,7 @@ namespace CinemaService.Migrations
                     b.ToTable("ShowSeats");
                 });
 
-            modelBuilder.Entity("CinemaService.Models.ShowSeat", b =>
+            modelBuilder.Entity("CinemaService.Models.ShowSeats", b =>
                 {
                     b.HasOne("CinemaService.Models.Seat", "Seat")
                         .WithMany("ShowSeats")

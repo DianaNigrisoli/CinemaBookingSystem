@@ -23,8 +23,6 @@ namespace CinemaService.Controllers
             _context = context;
         }
 
-
-
         // Returns all seats belonging to a specific auditorium.
         [HttpGet("auditoriums/{auditoriumId:int}/seats")]
         public async Task<ActionResult<IEnumerable<Seat>>> GetSeatsByAuditorium(
@@ -268,5 +266,79 @@ namespace CinemaService.Controllers
             
         }
 
+        /// Automatically reserves the requested number of available seats
+        /// for a show.
+        [HttpPost("shows/{showId:int}/reserve-available-seats")]
+        public async Task<ActionResult> ReserveAvailableSeats(
+            int showId,
+            [FromBody] ReserveAvailableSeatsRequest request)
+        {
+            if (request.BookingId == Guid.Empty)
+            {
+                return BadRequest(new
+                {
+                    message = "A valid booking ID is required."
+                });
+            }
+
+            if (request.NumberOfSeats <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "The number of seats must be greater than zero."
+                });
+            }
+
+            bool showExists = await _context.Shows
+                .AnyAsync(show => show.Id == showId);
+
+            if (!showExists)
+            {
+                return NotFound(new
+                {
+                    message = $"Show with ID {showId} was not found."
+                });
+            }
+
+            List<ShowSeats> availableSeats = await _context.ShowSeats
+                .Include(showSeat => showSeat.Seat)
+                .Where(showSeat =>
+                    showSeat.ShowId == showId &&
+                    showSeat.IsAvailable)
+                .OrderBy(showSeat => showSeat.Seat.Row)
+                .ThenBy(showSeat => showSeat.Seat.Number)
+                .Take(request.NumberOfSeats)
+                .ToListAsync();
+
+            if (availableSeats.Count < request.NumberOfSeats)
+            {
+                return Conflict(new
+                {
+                    message =
+                        $"Only {availableSeats.Count} seats are available " +
+                        $"for show {showId}."
+                });
+            }
+
+            foreach (ShowSeats showSeat in availableSeats)
+            {
+                showSeat.IsAvailable = false;
+                showSeat.BookingId = request.BookingId;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                bookingId = request.BookingId,
+                showId,
+                seats = availableSeats.Select(showSeat => new
+                {
+                    seatId = showSeat.SeatId,
+                    row = showSeat.Seat.Row,
+                    number = showSeat.Seat.Number
+                })
+            });
+        }
     }
 }

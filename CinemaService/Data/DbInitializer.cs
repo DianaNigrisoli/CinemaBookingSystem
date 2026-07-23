@@ -1,5 +1,6 @@
 ﻿using CinemaService.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace CinemaService.Data
 {
@@ -30,133 +31,62 @@ namespace CinemaService.Data
                     MovieTitle = "The Lord of the Rings",
                     StartTime = DateTime.Today.AddHours(21),
                     AuditoriumId = 2
-                }
-            };
-
-            var seats = new List<Seat>
-            {
-                new()
-                {
-                    Id = 1,
-                    AuditoriumId = 1,
-                    Row = "A",
-                    Number = 1
-                },
-                new()
-                {
-                    Id = 2,
-                    AuditoriumId = 1,
-                    Row = "A",
-                    Number = 2
                 },
                 new()
                 {
                     Id = 3,
-                    AuditoriumId = 1,
-                    Row = "A",
-                    Number = 3
-                },
-                new()
-                {
-                    Id = 4,
-                    AuditoriumId = 1,
-                    Row = "B",
-                    Number = 1
-                },
-                new()
-                {
-                    Id = 5,
-                    AuditoriumId = 1,
-                    Row = "B",
-                    Number = 2
-                },
-                new()
-                {
-                    Id = 6,
-                    AuditoriumId = 1,
-                    Row = "B",
-                    Number = 3
-                },
-                new()
-                {
-                    Id = 7,
-                    AuditoriumId = 2,
-                    Row = "A",
-                    Number = 1
-                },
-                new()
-                {
-                    Id = 8,
-                    AuditoriumId = 2,
-                    Row = "A",
-                    Number = 2
-                },
-                new()
-                {
-                    Id = 9,
-                    AuditoriumId = 2,
-                    Row = "A",
-                    Number = 3
+                    MovieTitle = "Harry Potter",
+                    StartTime = DateTime.Today.AddHours(20),
+                    AuditoriumId = 3
                 }
             };
 
-            var showSeats = new List<ShowSeats>
+            List<Seat> seats = new();
+
+            int seatId = 1;
+
+            for (int rowIndex = 0; rowIndex < 10; rowIndex++)
             {
-                new()
+                string row = ((char)('A' + rowIndex)).ToString();
+
+                for (int seatNumber = 1; seatNumber <= 12; seatNumber++)
                 {
-                    ShowId = 1,
-                    SeatId = 1,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 1,
-                    SeatId = 2,
-                    IsAvailable = false
-                },
-                new()
-                {
-                    ShowId = 1,
-                    SeatId = 3,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 1,
-                    SeatId = 4,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 1,
-                    SeatId = 5,
-                    IsAvailable = false
-                },
-                new()
-                {
-                    ShowId = 1,
-                    SeatId = 6,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 2,
-                    SeatId = 7,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 2,
-                    SeatId = 8,
-                    IsAvailable = true
-                },
-                new()
-                {
-                    ShowId = 2,
-                    SeatId = 9,
-                    IsAvailable = false
+                    seats.Add(new Seat
+                    {
+                        Id = seatId,
+                        Row = row,
+                        Number = seatNumber
+                    });
+
+                    seatId++;
                 }
-            };
+            }
+
+            //modelBuilder.Entity<Seat>().HasData(seats);
+
+            List<ShowSeats> showSeats = new();
+
+            int showSeatId = 1;
+            int[] showIds = { 1, 2, 3 };
+
+            foreach (int showId in showIds)
+            {
+                foreach (Seat seat in seats)
+                {
+                    showSeats.Add(new ShowSeats
+                    {
+                        //Id = showSeatId,
+                        ShowId = showId,
+                        SeatId = seat.Id,
+                        IsAvailable = true,
+                        BookingId = null
+                    });
+
+                    showSeatId++;
+                }
+            }
+
+            //modelBuilder.Entity<ShowSeat>().HasData(showSeats);
 
             await context.Shows.AddRangeAsync(shows);
             await context.Seats.AddRangeAsync(seats);

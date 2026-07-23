@@ -1,6 +1,65 @@
 @BookingService_HostAddress = http://localhost:5230
-
-GET {{BookingService_HostAddress}}/weatherforecast/
-Accept: application/json
+@CinemaService_HostAddress = http://localhost:5199
 
 ###
+
+GET {{CinemaService_HostAddress}}/api/shows/1/seats
+# available-seats
+
+###
+GET {{CinemaService_HostAddress}}/api/shows/1/available-seats
+#####
+
+GET {{BookingService_HostAddress}}/api/bookings
+
+###
+
+POST {{BookingService_HostAddress}}/api/bookings
+Content-Type: application/json
+
+{
+  "clientName": "Anna",
+  "selections": [
+    {
+      "showId": 1,
+      "seatIds": [9, 7, 8]
+    }
+  ]
+}
+
+###
+
+
+// TODO: Fix This
+DELETE {{BookingService_HostAddress}}/api/shows/1/seats/4/ef20c2d8-dce3-430d-9fd5-0d36559e1cd1
+
+
+
+###
+POST {{BookingService_HostAddress}}/api/bookings
+Content-Type: application/json
+
+{
+  "clientName": "Luca",
+  "selections": [
+    {
+      "showId": 1,
+      "numberOfSeats": 4
+    }
+  ]
+}
+
+
+
+###
+
+
+//Questo non viene salvato nel db
+POST {{CinemaService_HostAddress}}/api/shows/2/reserve-available-seats
+Content-Type: application/json
+
+{
+  "clientName": "Achille",
+  "bookingId": "8aa1a2b9-3040-43ce-a208-652eaa0db6ee",
+  "numberOfSeats": 3
+}

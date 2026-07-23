@@ -34,10 +34,10 @@ namespace CinemaService.Data
                 .WithMany(show => show.ShowSeats)
                 .HasForeignKey(showSeat => showSeat.ShowId);
 
-            modelBuilder.Entity<ShowSeats>()
-                .HasOne(showSeat => showSeat.Seat)
-                .WithMany(seat => seat.ShowSeats)
-                .HasForeignKey(showSeat => showSeat.SeatId);
+            //modelBuilder.Entity<ShowSeats>()
+            //   .HasOne(showSeat => showSeat.Seat)
+            //    .WithMany(seat => seat.ShowSeats)
+            //   .HasForeignKey(showSeat => showSeat.SeatId);
         }
     }
 }

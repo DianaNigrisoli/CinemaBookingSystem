@@ -13,7 +13,7 @@ Content-Type: application/json
 
 ### Check availability after reservation
 
-GET {{CinemaService_HostAddress}}/api/shows/1/seats/6/availability
+GET {{CinemaService_HostAddress}}/api/shows/1/seats/1/availability
 
 ### Release seat
 
