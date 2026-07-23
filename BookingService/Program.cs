@@ -1,14 +1,22 @@
+using BookingService.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+string connectionString =
+    builder.Configuration
+        .GetConnectionString("BookingDatabase")
+    ?? throw new InvalidOperationException(
+        "BookingDatabase connection string was not found.");
+
+builder.Services.AddDbContext<BookingDbContext>(options =>
+    options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
