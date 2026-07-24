@@ -1,59 +1,105 @@
 # CinemaBookingSystem
 
-Piccola soluzione ASP.NET (.NET 10) composta da due microservizi:
-- `CinemaService` — gestisce sale, posti e prenotazioni dei singoli posti.
-- `BookingService` — gestisce i booking dei clienti e coordina le prenotazioni con `CinemaService`.
+A small ASP.NET (.NET 10) solution composed of two microservices:
 
-Progetti principali:
-- `CinemaService/` (API, database SQLite `cinema.db`, inizializzazione dati in `DbInitializer`)
-- `BookingService/` (API, database SQLite `booking.db`, client HTTP verso `CinemaService`)
+- `CinemaService` — manages movie shows, seats, and individual seat reservations.
+- `BookingService` — manages customer bookings and coordinates seat reservations with `CinemaService`.
 
-Prerequisiti
+## Main Projects
+
+- `CinemaService/` (API, SQLite database `cinema.db`, data seeding through `DbInitializer`)
+- `BookingService/` (API, SQLite database `booking.db`, HTTP client communicating with `CinemaService`)
+
+## Prerequisites
+
 - .NET 10 SDK
-- Visual Studio (o `dotnet` CLI)
-- (Opzionale) Entity Framework Core CLI per migrazioni: `dotnet tool install --global dotnet-ef`
+- Visual Studio (or the `dotnet` CLI)
+- (Optional) Entity Framework Core CLI for migrations:
+  ```bash
+  dotnet tool install --global dotnet-ef
+  ```
 
-Configurazione
-- Le stringhe di connessione e gli URL dei servizi sono in:
-  - `BookingService/appsettings.json` (`ConnectionStrings: BookingDatabase`, `Services:CinemaService`)
-  - `CinemaService/appsettings.json` (`ConnectionStrings: CinemaDatabase`)
-- Esempio: `BookingService` punta a `http://localhost:5199/` (modificabile).
+## Configuration
 
-Esecuzione (locale)
-1. Aprire la soluzione `CinemaBookingSystem.slnx` in Visual Studio e avviare i progetti (apportare i progetti come startup multipli) oppure:
-2. Da shell PowerShell:
-   - CinemaService:
-     - cd `CinemaService`
-     - (opzionale) `dotnet ef database update`
-     - `dotnet run`
-   - BookingService:
-     - cd `BookingService`
-     - (opzionale) `dotnet ef database update`
-     - `dotnet run`
-3. In Visual Studio è possibile premere __Start Debugging__ dopo aver impostato i progetti di avvio.
+Connection strings and service URLs are defined in:
 
-Database e migrazioni
-- I progetti usano SQLite (`cinema.db`, `booking.db`).
-- Per applicare migrazioni:
-  - `dotnet ef migrations add <Name> --project <ProjectPath>`
-  - `dotnet ef database update --project <ProjectPath>`
+- `BookingService/appsettings.json`
+  - `ConnectionStrings: BookingDatabase`
+  - `Services:CinemaService`
+- `CinemaService/appsettings.json`
+  - `ConnectionStrings: CinemaDatabase`
 
-Endpoint principali
-- CinemaService
-  - GET `/api/shows/{showId}/seats` — lista posti per show (con disponibilità)
-  - GET `/api/shows/{showId}/available-seats` — posti disponibili
-  - GET `/api/shows/{showId}/seats/{seatId}/availability`- disponibilità di un posto 
-  - POST `/api/shows/{showId}/seats/{seatId}/reserve` — riserva un posto (body: `BookingId`)
-  - DELETE `/api/shows/{showId}/seats/{seatId}/reservation?bookingId={bookingId}` — rilascia prenotazione
-  - POST `/api/shows/{showId}/reserve-available-seats` — riserva N posti disponibili
-- BookingService
-  - GET `/api/bookings` — lista booking
-  - POST `/api/bookings` — crea booking (richiama `CinemaService` per riservare i posti)
-  - DELETE `/api/bookings/{bookingId}` per cancellare un booking e rilasciare i posti
+By default, `BookingService` is configured to communicate with `http://localhost:5199/`.
 
-Esempi di richieste
-- File di esempio con vari esempi: `BookingService/BookingService.http`.
-- Assicurarsi che `BookingService` punti all'URL di `CinemaService` prima di creare booking che riservano posti.
+## Running the Application Locally
 
-Contatti
-- Repository remoto: `https://github.com/DianaNigrisoli/CinemaBookingSystem`
+### Option 1 – Visual Studio
+
+Open the `CinemaBookingSystem.slnx` solution in Visual Studio and configure both projects as **Multiple Startup Projects**, then start the application.
+
+### Option 2 – Command Line (PowerShell)
+
+#### CinemaService
+
+```bash
+cd CinemaService
+dotnet ef database update
+dotnet run
+```
+
+#### BookingService
+
+```bash
+cd BookingService
+dotnet ef database update
+dotnet run
+```
+
+Alternatively, after configuring the startup projects in Visual Studio, simply press **Start Debugging**.
+
+## Database and Migrations
+
+Both projects use SQLite databases (`cinema.db` and `booking.db`).
+
+To create and apply migrations:
+
+```bash
+dotnet ef migrations add <MigrationName> --project <ProjectPath>
+dotnet ef database update --project <ProjectPath>
+```
+
+## Main Endpoints
+
+### CinemaService
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/shows/{showId}/seats` | Returns all seats for a show, including availability. |
+| GET | `/api/shows/{showId}/available-seats` | Returns only the available seats. |
+| GET | `/api/shows/{showId}/seats/{seatId}/availability` | Checks whether a specific seat is available. |
+| POST | `/api/shows/{showId}/seats/{seatId}/reserve` | Reserves a seat (request body: `BookingId`). |
+| DELETE | `/api/shows/{showId}/seats/{seatId}/reservation?bookingId={bookingId}` | Releases a seat reservation. |
+| POST | `/api/shows/{showId}/reserve-available-seats` | Reserves a specified number of available seats. |
+
+### BookingService
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/bookings` | Returns all bookings. |
+| POST | `/api/bookings` | Creates a new booking and reserves the requested seats through `CinemaService`. |
+| DELETE | `/api/bookings/{bookingId}` | Deletes a booking and releases all associated seat reservations. |
+
+## Example Requests
+
+- Example HTTP requests are available in:
+```
+BookingService/BookingService.http
+```
+
+- Before creating bookings, make sure that `BookingService` is configured with the correct `CinemaService` URL.
+
+## Repository
+
+Remote repository:
+
+https://github.com/DianaNigrisoli/CinemaBookingSystem
