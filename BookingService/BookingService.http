@@ -32,7 +32,7 @@ Content-Type: application/json
   "selections": [
     {
       "showId": 3,
-      "seatIds": [1, 2, 3]
+      "seatIds": [16, 17, 18]
     }
   ]
 }
@@ -90,7 +90,7 @@ GET {{BookingService_HostAddress}}/api/bookings
 ###
 
 ### Get booking by ID
-GET {{BookingService_HostAddress}}/api/bookings/0532d03b-d8e4-48a3-a962-e273809e78f7
+GET {{BookingService_HostAddress}}/api/bookings/a43f1c59-ab0e-477c-87fb-82f8293c3b3f
 
 
 ############################################################
@@ -98,4 +98,4 @@ GET {{BookingService_HostAddress}}/api/bookings/0532d03b-d8e4-48a3-a962-e273809e
 ############################################################
 
 ### Delete booking
-DELETE {{BookingService_HostAddress}}/api/bookings/0aa43966-4f95-4d4f-b2a0-b761a642759b
+DELETE {{BookingService_HostAddress}}/api/bookings/a43f1c59-ab0e-477c-87fb-82f8293c3b3f
