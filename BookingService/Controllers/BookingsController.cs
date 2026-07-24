@@ -245,5 +245,38 @@ namespace BookingService.Controllers
                 },
                 booking);
         }
+
+
+        [HttpDelete("{bookingId:guid}")]
+        public async Task<ActionResult> DeleteBooking(Guid bookingId)
+        {
+            Booking? booking = await _context.Bookings
+                .Include(b => b.BookingItems)
+                .FirstOrDefaultAsync(b => b.BookingId == bookingId);
+
+            if (booking is null)
+            {
+                return NotFound(new { message = $"Booking with ID {bookingId} was not found." });
+            }
+
+            // Rilascia i posti associati (ignora i fallimenti singoli ma potresti gestirli)
+            foreach (var item in booking.BookingItems)
+            {
+                try
+                {
+                    await _cinemaServiceClient.ReleaseSeatAsync(item.ShowId, item.SeatId, bookingId);
+                }
+                catch
+                {
+                    // opzionale: loggare l'errore; non bloccare la cancellazione del booking
+                }
+            }
+
+            _context.Bookings.Remove(booking);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = $"Booking {bookingId} deleted successfully." });
+        }
+
     }
 }
