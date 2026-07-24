@@ -42,6 +42,7 @@ Endpoint principali
 - CinemaService
   - GET `/api/shows/{showId}/seats` — lista posti per show (con disponibilità)
   - GET `/api/shows/{showId}/available-seats` — posti disponibili
+  - GET `/api/shows/{showId}/seats/{seatId}/availability`- disponibilità di un posto 
   - POST `/api/shows/{showId}/seats/{seatId}/reserve` — riserva un posto (body: `BookingId`)
   - DELETE `/api/shows/{showId}/seats/{seatId}/reservation?bookingId={bookingId}` — rilascia prenotazione
   - POST `/api/shows/{showId}/reserve-available-seats` — riserva N posti disponibili
