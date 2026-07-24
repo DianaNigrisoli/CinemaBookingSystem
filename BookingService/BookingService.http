@@ -47,7 +47,7 @@ POST {{BookingService_HostAddress}}/api/bookings
 Content-Type: application/json
 
 {
-  "clientName": "Laura",
+  "clientName": "Diana",
   "selections": [
     {
       "showId": 1,
@@ -90,7 +90,7 @@ GET {{BookingService_HostAddress}}/api/bookings
 ###
 
 ### Get booking by ID
-GET {{BookingService_HostAddress}}/api/bookings/a43f1c59-ab0e-477c-87fb-82f8293c3b3f
+GET {{BookingService_HostAddress}}/api/bookings/58a909b1-ad9d-4e1c-96af-488a04ed180b
 
 
 ############################################################
@@ -98,4 +98,4 @@ GET {{BookingService_HostAddress}}/api/bookings/a43f1c59-ab0e-477c-87fb-82f8293c
 ############################################################
 
 ### Delete booking
-DELETE {{BookingService_HostAddress}}/api/bookings/a43f1c59-ab0e-477c-87fb-82f8293c3b3f
+DELETE {{BookingService_HostAddress}}/api/bookings/58a909b1-ad9d-4e1c-96af-488a04ed180b

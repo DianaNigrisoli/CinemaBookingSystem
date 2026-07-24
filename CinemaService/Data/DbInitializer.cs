@@ -35,7 +35,7 @@ namespace CinemaService.Data
                 new()
                 {
                     Id = 3,
-                    MovieTitle = "Harry Potter",
+                    MovieTitle = "The Big Lebowski",
                     StartTime = DateTime.Today.AddHours(20),
                     AuditoriumId = 3
                 }
