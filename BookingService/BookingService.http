@@ -8,8 +8,8 @@ GET {{CinemaService_HostAddress}}/api/shows/1/seats
 
 ###
 # AVAILABLE SEATS
-GET {{CinemaService_HostAddress}}/api/shows/1/available-seats
-#####
+GET {{CinemaService_HostAddress}}/api/shows/2/available-seats
+###
 
 # BOOKINGS
 GET {{BookingService_HostAddress}}/api/bookings
@@ -31,14 +31,12 @@ Content-Type: application/json
 ###
 
 
-// TODO: Fix This
 # DELETE BOOKING SEATS ID
-#DELETE {{CinemaService_HostAddress}}/api/shows/1/seats/21/reservation?bookingId=288249c2-f7e0-4f4e-b2e9-57765a1e9ed6
-DELETE {{BookingService_HostAddress}}/api/bookings/d670f77d-5837-4a4a-8294-18cdee5a65a7
+DELETE {{BookingService_HostAddress}}/api/bookings/44719042-0bfe-4262-a623-42dfed547d3b
 
 
 ###
-# BOOKING SEATS NUMBER - NO SEATS ID 
+## BOOKING SEATS NUMBER - NO SEATS ID 
 POST {{BookingService_HostAddress}}/api/bookings
 Content-Type: application/json
 {
@@ -50,8 +48,6 @@ Content-Type: application/json
     }
   ]
 }
-
-
 
 ###
 

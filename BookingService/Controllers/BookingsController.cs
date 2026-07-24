@@ -247,6 +247,10 @@ namespace BookingService.Controllers
         }
 
 
+
+        /// <summary>
+        /// Delete a booking with the bookingId.
+        /// </summary> 
         [HttpDelete("{bookingId:guid}")]
         public async Task<ActionResult> DeleteBooking(Guid bookingId)
         {
@@ -256,27 +260,35 @@ namespace BookingService.Controllers
 
             if (booking is null)
             {
-                return NotFound(new { message = $"Booking with ID {bookingId} was not found." });
+                return NotFound(new
+                {
+                    message = $"Booking with ID {bookingId} was not found."
+                });
             }
 
-            // Rilascia i posti associati (ignora i fallimenti singoli ma potresti gestirli)
-            foreach (var item in booking.BookingItems)
+            foreach (BookingItem item in booking.BookingItems)
             {
-                try
+                bool released = await _cinemaServiceClient.ReleaseSeatAsync(
+                    item.ShowId,
+                    item.SeatId,
+                    bookingId);
+
+                if (!released)
                 {
-                    await _cinemaServiceClient.ReleaseSeatAsync(item.ShowId, item.SeatId, bookingId);
-                }
-                catch
-                {
-                    // opzionale: loggare l'errore; non bloccare la cancellazione del booking
+                    return Conflict(new
+                    {
+                        message = $"Could not release seat {item.SeatId} for show {item.ShowId}."
+                    });
                 }
             }
 
             _context.Bookings.Remove(booking);
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = $"Booking {bookingId} deleted successfully." });
+            return Ok(new
+            {
+                message = $"Booking {bookingId} deleted successfully."
+            });
         }
-
     }
 }
