@@ -28,11 +28,11 @@ POST {{BookingService_HostAddress}}/api/bookings
 Content-Type: application/json
 
 {
-  "clientName": "Giorgio",
+  "clientName": "Luca",
   "selections": [
     {
       "showId": 3,
-      "seatIds": [16, 17, 18]
+      "seatIds": [20, 21, 22]
     }
   ]
 }
@@ -66,11 +66,11 @@ POST {{BookingService_HostAddress}}/api/bookings
 Content-Type: application/json
 
 {
-  "clientName": "Marco",
+  "clientName": "Maria",
   "selections": [
     {
       "showId": 3,
-      "seatIds": [23, 24]
+      "seatIds": [30, 31]
     },
     {
       "showId": 2,
@@ -90,7 +90,7 @@ GET {{BookingService_HostAddress}}/api/bookings
 ###
 
 ### Get booking by ID
-GET {{BookingService_HostAddress}}/api/bookings/58a909b1-ad9d-4e1c-96af-488a04ed180b
+GET {{BookingService_HostAddress}}/api/bookings/10385653-5887-4bcb-a689-937aa2cd3f53
 
 
 ############################################################
@@ -98,4 +98,4 @@ GET {{BookingService_HostAddress}}/api/bookings/58a909b1-ad9d-4e1c-96af-488a04ed
 ############################################################
 
 ### Delete booking
-DELETE {{BookingService_HostAddress}}/api/bookings/58a909b1-ad9d-4e1c-96af-488a04ed180b
+DELETE {{BookingService_HostAddress}}/api/bookings/10385653-5887-4bcb-a689-937aa2cd3f53
