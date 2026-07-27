@@ -98,24 +98,42 @@ BookingService/BookingService.http
 
 - Before creating bookings, make sure that `BookingService` is configured with the correct `CinemaService` URL.
 
+## Testing
 
-## Unit Tests
+The solution includes both **unit tests** and **integration tests** implemented using **xUnit**.
 
-The solution includes basic unit tests built with **xUnit** and **Entity Framework Core InMemory** to validate the main business logic without requiring a real database.
+### Unit Tests
+
+Unit tests focus on validating the business logic of individual controllers and services in isolation. Entity Framework Core **InMemory** is used to avoid relying on a real database.
 
 Currently implemented tests include:
 
-### BookingService
+#### BookingService
 - `CreateBooking_WithEmptyClientName_ReturnsBadRequest`
 - `CreateBooking_WithNoSelections_ReturnsBadRequest`
 
 These tests verify that invalid booking requests are correctly rejected before any interaction with `CinemaService`.
 
-### CinemaService
+#### CinemaService
 - `GetShowById_WithNonExistingId_ReturnsNotFound`
 -  `ReserveSeat_WithAvailableSeat_ReservesSeat`
 
 These tests verify both request validation and the correct reservation workflow.
+
+### Integration Tests
+
+Integration tests verify the complete ASP.NET Core request pipeline.
+
+Currently implemented integration tests include:
+
+#### CinemaService
+- `ShowsEndpointsTests`
+  - Verifies the behavior of the Shows API endpoints.
+- `SeatsEndpointsTests`
+  - Verifies the behavior of the Seats API endpoints, including seat reservation workflows.
+
+The integration tests use `WebApplicationFactory<Program>` together with an Entity Framework Core **InMemory** database to execute the application in a test environment without requiring the SQLite database.
+
 
 Run all tests with:
 
