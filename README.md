@@ -98,6 +98,32 @@ BookingService/BookingService.http
 
 - Before creating bookings, make sure that `BookingService` is configured with the correct `CinemaService` URL.
 
+
+## Unit Tests
+
+The solution includes basic unit tests built with **xUnit** and **Entity Framework Core InMemory** to validate the main business logic without requiring a real database.
+
+Currently implemented tests include:
+
+### BookingService
+- `CreateBooking_WithEmptyClientName_ReturnsBadRequest`
+- `CreateBooking_WithNoSelections_ReturnsBadRequest`
+
+These tests verify that invalid booking requests are correctly rejected before any interaction with `CinemaService`.
+
+### CinemaService
+- `GetShowById_WithNonExistingId_ReturnsNotFound`
+-  `ReserveSeat_WithAvailableSeat_ReservesSeat`
+
+These tests verify both request validation and the correct reservation workflow.
+
+Run all tests with:
+
+```bash
+dotnet test
+```
+
+
 ## Repository
 
 Remote repository:
