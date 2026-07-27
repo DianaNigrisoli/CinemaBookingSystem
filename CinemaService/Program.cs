@@ -18,13 +18,17 @@ builder.Services.AddDbContext<CinemaDbContext>(options =>
 
 var app = builder.Build();
 
-using (IServiceScope scope = app.Services.CreateScope())
-{
+
+if (!app.Environment.IsEnvironment("Testing"))
+{ // Se non siamo in ambiente di test, inizializziamo il database con i dati di esempio.
+    using (IServiceScope scope = app.Services.CreateScope())
+    {
     CinemaDbContext context =
         scope.ServiceProvider
             .GetRequiredService<CinemaDbContext>();
 
     await DbInitializer.InitializeAsync(context);
+    }
 }
 
 
@@ -38,3 +42,7 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program
+{
+}
