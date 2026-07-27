@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Docs/">
+    <File Path="Documentation_API_REST.md" />
+  </Folder>
   <Project Path="BookingService/BookingService.csproj" />
   <Project Path="CinemaService/CinemaService.csproj" />
 </Solution>
